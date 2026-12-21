@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北海道冬日八天七夜｜1/12–1/19 行程、互動地圖與交通指南</title>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e3a5f',
+              900: '#0f2540',
+            },
+            ice: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS (OpenStreetMap 免 API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      background-color: #f4f8fb;
+      color: #0f2540;
+      overflow-x: hidden;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #ffffff 100%);
+    }
+
+    /* 隱藏水平捲軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 自訂地圖編號圖釘 */
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 4px 10px rgba(15, 37, 64, 0.28);
+      border: 2.5px solid #ffffff;
+      transition: transform 0.2s ease;
+    }
+    .custom-pin:hover {
+      transform: scale(1.18);
+      z-index: 1000 !important;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      padding: 4px;
+      box-shadow: 0 10px 25px -5px rgba(15, 37, 64, 0.18);
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ice-200 selection:text-navy-900">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-ice-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-ice-500 to-navy-800 text-white flex items-center justify-center shadow-sm">
+          <i class="fa-regular fa-snowflake text-lg"></i>
+        </div>
+        <div>
+          <span class="font-bold text-navy-900 text-base sm:text-lg tracking-tight block leading-none">HOKKAIDO WINTER</span>
+          <span class="text-[11px] text-ice-600 font-medium tracking-wider">1/12 – 1/19 八天七夜自由行</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#overview" class="hover:text-ice-600 transition-colors">航班與住宿</a>
+        <a href="#itinerary" class="hover:text-ice-600 transition-colors">每日行程</a>
+        <a href="#map-section" class="hover:text-ice-600 transition-colors">互動路線地圖</a>
+        <a href="#toolkit" class="hover:text-ice-600 transition-colors">票券與防寒清單</a>
+      </nav>
+
+      <a href="#map-section" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span>查看地圖</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero 與航班住宿總覽區塊 -->
+  <section id="overview" class="hero-gradient pt-8 pb-10 sm:pt-12 sm:pb-14 border-b border-ice-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-ice-200 text-navy-800 text-xs font-semibold mb-4 shadow-sm">
+          <i class="fa-solid fa-train-subway text-ice-600"></i>
+          <span>札幌・錢函・小樽・美瑛富良野・函館 大眾運輸順遊版</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold text-navy-900 tracking-tight leading-snug mb-3">
+          北海道冬日八天七夜旅遊指南
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          結合每日詳細交通動線、OpenStreetMap 雙視角互動地圖、票券攻略與雪地防寒檢查表，輕鬆玩轉銀白雪景、海鮮丼與百萬夜景。
+        </p>
+      </div>
+
+      <!-- 貼心日落提醒橫幅 -->
+      <div class="mt-6 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-medium shadow-sm">
+        <i class="fa-regular fa-sun text-amber-500 text-base"></i>
+        <span><strong>貼心提醒：</strong>1 月中旬北海道約 <strong>16:25–16:36 日落</strong>，戶外拍照與函館山纜車（15:30 上山）請留意天黑時間！</span>
+      </div>
+
+      <!-- 航班與住宿總覽卡片 -->
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- 去程與札幌住宿 -->
+        <div class="bg-white rounded-2xl p-5 border border-ice-100 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-ice-100 text-ice-800 text-xs font-bold">1/12（一）去程＆札幌 4 晚</span>
+            <i class="fa-solid fa-plane-departure text-ice-500"></i>
+          </div>
+          <div class="mb-3 pb-3 border-b border-slate-100">
+            <div class="text-xs text-slate-400 font-medium mb-0.5">ANA 全日空 NH103</div>
+            <div class="flex items-center justify-between text-navy-900 font-bold text-base">
+              <span>羽田 HND <span class="text-ice-600">13:25</span></span>
+              <i class="fa-solid fa-arrow-right text-slate-300 text-xs"></i>
+              <span>新千歲 CTS <span class="text-ice-600">15:00</span></span>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-hotel text-sm"></i>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">1/12 – 1/16 入住（4 晚）</div>
+              <div class="text-sm font-bold text-navy-900">札幌三井花園飯店</div>
+              <div class="text-xs text-slate-500">Mitsui Garden Hotel Sapporo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 跨城移動與函館住宿 -->
+        <div class="bg-white rounded-2xl p-5 border border-ice-100 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">1/16（五）跨城＆函館 3 晚</span>
+            <i class="fa-solid fa-train text-sky-600"></i>
+          </div>
+          <div class="mb-3 pb-3 border-b border-slate-100">
+            <div class="text-xs text-slate-400 font-medium mb-0.5">JR 特急北斗號（全車指定席）</div>
+            <div class="flex items-center justify-between text-navy-900 font-bold text-base">
+              <span>札幌站</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">約 3.5–4 小時</span>
+              <span>函館站</span>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-hot-tub-person text-sm"></i>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">1/16 – 1/19 入住（3 晚）</div>
+              <div class="text-sm font-bold text-navy-900">OMO5 函館</div>
+              <div class="text-xs text-slate-500">JR 函館站步行約 5 分・附天然溫泉</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 返程航班 -->
+        <div class="bg-white rounded-2xl p-5 border border-ice-100 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">1/19（一）返程東京</span>
+            <i class="fa-solid fa-plane-arrival text-indigo-500"></i>
+          </div>
+          <div class="mb-3 pb-3 border-b border-slate-100">
+            <div class="text-xs text-slate-400 font-medium mb-0.5">ANA 全日空 NH558</div>
+            <div class="flex items-center justify-between text-navy-900 font-bold text-base">
+              <span>函館 HKD <span class="text-indigo-600">19:05</span></span>
+              <i class="fa-solid fa-arrow-right text-slate-300 text-xs"></i>
+              <span>羽田 HND <span class="text-indigo-600">20:35</span></span>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-bus text-sm"></i>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">白天為自由時間（無固定行程）</div>
+              <div class="text-sm font-bold text-navy-900">15:30–16:00 前往函館機場</div>
+              <div class="text-xs text-slate-500">函館站搭機場巴士車程約 20 分鐘</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 日詳細行程切換頁籤 -->
+  <section id="itinerary" class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+          <i class="fa-solid fa-calendar-days text-ice-600"></i>
+          <span>8 日詳細行程與交通動線</span>
+        </h2>
+        <p class="text-sm text-slate-500 mt-1">點擊下方日期頁籤切換當日行程，並可一鍵同步顯示該日地圖路線。</p>
+      </div>
+      <button onclick="syncMapWithSelectedDay()" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ice-50 hover:bg-ice-100 text-ice-700 text-xs sm:text-sm font-semibold border border-ice-200 transition-colors">
+        <i class="fa-solid fa-location-crosshairs"></i>
+        <span>在地圖上查看此日路線</span>
+      </button>
+    </div>
+
+    <!-- 日期頁籤列 -->
+    <div id="day-tabs" class="flex overflow-x-auto no-scrollbar gap-2 pb-3 mb-6"></div>
+
+    <!-- 當日行程內容卡片 -->
+    <div id="day-content" class="bg-white rounded-3xl p-5 sm:p-8 border border-ice-100 shadow-sm"></div>
+  </section>
+
+  <!-- 雙視角互動路線地圖 -->
+  <section id="map-section" class="py-10 sm:py-14 bg-white border-y border-ice-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+            <i class="fa-solid fa-map-marked-alt text-ice-600"></i>
+            <span>雙視角互動路線地圖</span>
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">使用 OpenStreetMap 免費圖磚，點擊圖釘或右側清單可快速定位與檢視說明。</p>
+        </div>
+
+        <!-- 視角切換 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-region-north" onclick="switchMapRegion('north')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-navy-900 text-white">
+            <i class="fa-solid fa-snowflake mr-1.5"></i>札幌・小樽・美瑛區域
+          </button>
+          <button id="btn-region-south" onclick="switchMapRegion('south')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i class="fa-solid fa-mountain-city mr-1.5"></i>函館市區景點
+          </button>
+        </div>
+      </div>
+
+      <!-- 日期篩選按鈕列 -->
+      <div class="flex flex-wrap items-center gap-2 mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+        <span class="text-xs font-bold text-slate-500 mr-1"><i class="fa-solid fa-route mr-1 text-ice-600"></i>篩選路線：</span>
+        <button onclick="filterMapByDay('all')" data-map-day="all" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ice-600 text-white transition-colors">全部</button>
+        <button onclick="filterMapByDay('0')" data-map-day="0" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors">1/12 札幌夜</button>
+        <button onclick="filterMapByDay('1')" data-map-day="1" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors">1/13 札幌全天</button>
+        <button onclick="filterMapByDay('2')" data-map-day="2" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors">1/14 小樽</button>
+        <button onclick="filterMapByDay('3')" data-map-day="3" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors">1/15 美瑛富良野</button>
+        <button onclick="filterMapByDay('4')" data-map-day="4" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors">🎆 1/16 函館・湯之川煙火</button>
+        <button onclick="filterMapByDay('hakodate_main')" data-map-day="hakodate_main" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors">1/17–18 函館</button>
+        <button onclick="filterMapByDay('7')" data-map-day="7" class="map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors">1/19 函館返程 (自由)</button>
+      </div>
+
+      <!-- 地圖與右側景點列表 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm h-[420px] sm:h-[520px] z-10">
+          <div id="map" class="w-full h-full"></div>
+          <!-- 圖例 -->
+          <div class="absolute bottom-3 left-3 z-[400] bg-white/92 backdrop-blur-sm px-3 py-2 rounded-xl border border-slate-200 shadow-sm text-[11px] text-slate-600 flex flex-wrap gap-3">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>飯店/車站/機場</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span>札幌/小樽/美瑛</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block"></span>函館景點</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>冬季煙火</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 h-[420px] sm:h-[520px] flex flex-col">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+            <h3 id="sidebar-title" class="font-bold text-navy-900 text-sm">當前視角景點清單</h3>
+            <span id="sidebar-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-ice-100 text-ice-800">0 個地點</span>
+          </div>
+          <div id="map-spot-list" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 交通票券指南與雪地防寒裝備清單 -->
+  <section id="toolkit" class="py-10 sm:py-14 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="mb-8">
+      <h2 class="text-xl sm:text-2xl font-bold text-navy-900 flex items-center gap-2">
+        <i class="fa-solid fa-suitcase-rolling text-ice-600"></i>
+        <span>交通票券指南與雪地防寒裝備清單</span>
+      </h2>
+      <p class="text-sm text-slate-500 mt-1">出發前確認交通卡、特急劃位與 10 項雪地必備裝備。</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- 票券指南 -->
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-ice-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i class="fa-solid fa-credit-card"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-navy-900 text-base">Suica / ICOCA 適用範圍</h3>
+              <p class="text-xs text-emerald-600 font-medium">全程感應進出站，免排隊購票</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            可通用於羽田機場交通、JR 快速 Airport 號、札幌市營地鐵、JR 錢函／小樽區間車、函館市電與函館帝產機場巴士（手機 Apple Pay 綁定 Suica 亦可直接感應）。
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-ice-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <i class="fa-solid fa-train"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-navy-900 text-base">JR 特急北斗號（札幌 → 函館）</h3>
+              <p class="text-xs text-sky-600 font-medium">全車指定席・建議提前劃位</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            1/16（五）跨城移動車程約 3.5–4 小時，建議提前於官網或 JR 車站售票機劃位（無法直接刷 Suica 搭乘），去程推薦選擇<strong>右側靠窗（D 席）</strong>欣賞噴火灣海景。
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-ice-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i class="fa-solid fa-ticket"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-navy-900 text-base">函館市電 1 日乘車券（參考資訊）</h3>
+              <p class="text-xs text-amber-600 font-medium">大人 600 日圓・單日搭滿 3 趟即回本</p>
+            </div>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            1/17 前往五稜郭與金森倉庫／十字街當天搭乘市電較頻繁，使用市電 1 日券相當划算；1/18 若僅往返元町直接刷 Suica 即可。也可善用 OMO5 函館住客免費循環巴士。
+          </p>
+        </div>
+      </div>
+
+      <!-- 10 項可勾選防寒裝備清單 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-ice-100 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-bold text-navy-900 text-base">10 項雪地防寒裝備檢查表</h3>
+            <p class="text-xs text-slate-500 mt-0.5">點擊即可打勾（自動儲存於瀏覽器 localStorage）</p>
+          </div>
+          <div class="text-right">
+            <span id="checklist-progress" class="text-sm font-bold text-ice-600">0 / 10</span>
+            <button onclick="resetChecklist()" class="block text-[11px] text-slate-400 hover:text-rose-500 underline mt-0.5">重置</button>
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+          <div id="checklist-bar" class="h-full bg-gradient-to-r from-ice-500 to-navy-800 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="checklist-items" class="space-y-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-navy-900 text-slate-300 py-8 text-center text-xs">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="text-white font-semibold mb-1">北海道冬日八天七夜（1/12–1/19）旅遊行程與互動地圖</p>
+      <p class="text-slate-400">祝旅途平安順心，盡情享受雪國風光與港都夜景！</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. 8 日行程資料
+    // ==========================================
+    const itineraryData = [
+      {
+        dayIndex: 0,
+        date: "1/12",
+        weekday: "週一",
+        region: "north",
+        cityTag: "札幌",
+        title: "抵達札幌：電視塔夜景＆狸小路逛街",
+        summary: "下午抵達新千歲機場後快速進市區放行李，傍晚走有暖氣的地下街串聯大通與薄野。",
+        hotel: "Mitsui Garden Hotel Sapporo（札幌三井花園飯店）",
+        tips: "從新千歲機場搭 JR 快速 Airport 號（約 37 分）直達札幌站，出站步行即可到飯店。",
+        steps: [
+          { time: "15:00", title: "抵達新千歲機場 (CTS)", transport: "ANA NH103（羽田 13:25 → 新千歲 15:00）", desc: "領取行李後依指標前往 B1 JR 車站。", highlight: "國內線出關快，可直接刷 Suica 進站" },
+          { time: "15:35", title: "前往札幌站＆飯店 Check-in", transport: "JR 快速 Airport 號（約 37 分）→ 步行 4 分", desc: "入住 Mitsui Garden Hotel Sapporo（札幌三井花園飯店）並換穿防寒裝備。", highlight: "室內暖氣強，建議洋蔥式穿搭" },
+          { time: "17:30", title: "札幌電視塔＆大通公園", transport: "地鐵南北線「大通站」", desc: "欣賞大通公園冬季燈飾與亮燈後的札幌電視塔。", highlight: "1 月約 16:25 天黑，17:30 正好是夜景最佳時段" },
+          { time: "18:30", title: "地下街步行 → 狸小路商店街", transport: "大通地下街步行約 10–15 分至「薄野站」", desc: "沿暖氣地下街逛至狸小路商店街吃晚餐（湯咖哩、拉麵或成吉思汗烤肉）與採買藥妝。", highlight: "走地下街可完全避開室外冷風與結冰路面" }
+        ]
+      },
+      {
+        dayIndex: 1,
+        date: "1/13",
+        weekday: "週二",
+        region: "north",
+        cityTag: "札幌",
+        title: "札幌市區一日遊：雪精靈御守＆白色戀人點燈",
+        summary: "一早搶購人氣御守，接著依地鐵東西線一路向西逛神宮與白色戀人公園，晚上視體力決定中島公園。",
+        hotel: "Mitsui Garden Hotel Sapporo（札幌三井花園飯店）",
+        tips: "雪地步行較耗體力，中島公園設為機動備案，太冷或累了可直接回飯店休息。",
+        steps: [
+          { time: "09:00", title: "札幌諏訪神社（搶雪精靈御守）", transport: "地鐵南北線「北12条站」步行約 3 分", desc: "早點出發搶購超人氣的銀喉長尾山雀（雪精靈）御守。", highlight: "冬季旺季熱門御守容易售罄，務必排第一站" },
+          { time: "11:00", title: "北海道神宮", transport: "地鐵東西線「圓山公園站」步行約 10 分", desc: "漫步雪白參道參拜，順吃神宮內六花亭現烤「判官餅」。", highlight: "午餐可於圓山公園周邊享用" },
+          { time: "14:30", title: "白色戀人公園（16:00 點燈＆17:00 敲鐘）", transport: "地鐵東西線「宮之澤站」步行約 7 分", desc: "免費參觀歐式庭園，務必留到 16:00 冬季點燈與 17:00 整點人偶敲鐘表演。", highlight: "黃昏後的雪景燈光非常有童話氛圍" },
+          { time: "18:30", title: "【機動備案】中島公園", transport: "地鐵南北線「中島公園站」步行約 5 分", desc: "視當日體力與氣溫決定是否前往欣賞夜間點燈的豐平館與天文台。", highlight: "若覺得太冷或累了，可直接回薄野或札幌站吃晚餐" }
+        ]
+      },
+      {
+        dayIndex: 2,
+        date: "1/14",
+        weekday: "週三",
+        region: "north",
+        cityTag: "錢函・小樽",
+        title: "錢函海岸雪海快閃＋小樽童話散步＆運河點燈",
+        summary: "去程順路拍錢函雪海，接著從南小樽站一路順下坡逛到小樽運河，不走回頭路。",
+        hotel: "Mitsui Garden Hotel Sapporo（札幌三井花園飯店）",
+        tips: "前往錢函站請務必搭乘「區間快速」或「普通車」（快速 Airport 號不停錢函站）。",
+        steps: [
+          { time: "09:30", title: "JR 札幌站出發", transport: "JR「區間快速」或「普通車」（約 25 分）", desc: "沿途欣賞火車窗外的石狩灣冬季海景。", highlight: "快速 Airport 號不停靠錢函，上車前確認車種" },
+          { time: "10:00", title: "錢函海岸快閃 30–40 分鐘", transport: "JR「錢函站」出站步行約 3 分", desc: "拍攝雪白沙灘與日本海交界的日系絕景，接著搭下一班 JR 前往「南小樽站」。", highlight: "海邊風大，拍照時注意保暖與腳步" },
+          { time: "11:15", title: "南小樽站下車 → 蒸汽鐘＆音樂盒堂本館", transport: "JR「南小樽站」步行約 5–7 分", desc: "先拍每 15 分鐘噴煙報時的蒸汽鐘，再逛挑高木造的小樽音樂盒堂本館。", highlight: "從南小樽進、小樽站出全程順下坡最省力" },
+          { time: "12:15", title: "堺町通商店街午餐與甜點", transport: "沿商店街步行約 800 公尺", desc: "品嚐海鮮丼或壽司，下午一路吃遍北菓樓、六花亭與 LeTAO。", highlight: "商店街中段看不到運河，需走到尾端" },
+          { time: "16:00", title: "小樽運河點燈 → 返回札幌", transport: "走到商店街尾端左轉過馬路 → 步行至 JR 小樽站搭車回札幌", desc: "日落前抵達運河拍藍調煤氣燈倒影，之後從 JR 小樽站搭快速列車回札幌。", highlight: "1 月約 16:25 日落，16:00 抵達剛剛好" }
+        ]
+      },
+      {
+        dayIndex: 3,
+        date: "1/15",
+        weekday: "週四",
+        region: "north",
+        cityTag: "美瑛・富良野",
+        title: "美瑛雪原・白鬚瀑布＆富良野森林精靈露台",
+        summary: "建議參加札幌出發一日遊巴士團，免除冬季在雪地苦等公車轉乘的不便。",
+        hotel: "Mitsui Garden Hotel Sapporo（札幌三井花園飯店）",
+        tips: "美瑛富良野氣溫常低於 -10°C；若怕冷不想拉車，也可改為札幌市區購物日。",
+        steps: [
+          { time: "08:00", title: "札幌站出發（一日遊巴士團）", transport: "觀光巴士（單程約 2.5–3 小時）", desc: "建議參加札幌出發的一日遊巴士團，車上有暖氣且免雪地轉車。", highlight: "替代方案：若不想拉車可留札幌逛百貨與狸小路" },
+          { time: "10:45", title: "美瑛雪原＆白鬚瀑布", transport: "巴士定點停靠", desc: "欣賞純白拼布雪原、經典名樹與冬季呈現冰藍色的白鬚瀑布。", highlight: "手機低溫易耗電，建議貼暖暖包並帶行動電源" },
+          { time: "15:45", title: "富良野森林精靈露台點燈", transport: "巴士定點停靠", desc: "在積雪森林中欣賞點燈後的童話手作小木屋。", highlight: "木棧道結冰易滑，請踩穩腳步" },
+          { time: "17:00", title: "返回札幌市區", transport: "觀光巴士返抵 JR 札幌站（約 2.5 小時）", desc: "晚上自由用餐，並整理行李準備隔天前往函館。", highlight: "記得確認明天 JR 特急北斗號的車票" }
+        ]
+      },
+      {
+        dayIndex: 4,
+        date: "1/16",
+        weekday: "週五",
+        region: "south",
+        cityTag: "札幌 → 函館 🎆",
+        title: "移動至函館＋大森海岸＋湯之川溫泉冬季煙火",
+        summary: "搭 JR 特急北斗號南下函館入住 OMO5，傍晚大森海岸散步，18:00 搭市電去湯之川溫泉看冬季煙火！",
+        hotel: "OMO5 函館",
+        tips: "1/16 剛好遇上「函館冬季煙火（湯之川溫泉）」施放日！建議提早搭市電前往卡位。",
+        steps: [
+          { time: "上午", title: "退房並搭乘 JR 特急北斗號前往函館", transport: "JR 特急北斗號（車程約 3.5–4 小時，全車指定席）", desc: "沿途欣賞噴火灣海岸雪景一路南下至終點函館站。", highlight: "去程建議劃右側靠窗（D 席）" },
+          { time: "12:30", title: "OMO5 函館寄放行李＆午餐", transport: "JR 函館站步行約 5 分至 OMO5 函館", desc: "若 12:30 前到可衝函館朝市吃海鮮丼；過 13:00 朝市多數開始收攤，改吃車站周邊餐廳。", highlight: "朝市蓋飯橫丁的「道下食堂」開到晚上，可當備案" },
+          { time: "16:00", title: "大森海岸傍晚散步", transport: "從 OMO5 函館步行約 8–10 分鐘", desc: "欣賞面向津輕海峽的寬闊雪白沙灘與黃昏海景。", highlight: "海風較強，記得戴毛帽與手套" },
+          { time: "18:00", badge: "🎆 冬季煙火", title: "函館冬季煙火（湯之川溫泉／はこだて冬花火）", transport: "從函館站前／OMO5 附近搭「函館市電」至「湯之川溫泉」站", desc: "於松倉川河口一帶（函館熱帶植物園附近）施放，約 10 分鐘，免費觀賞。", highlight: "建議 17:20 左右出發前往，欣賞完再回飯店泡天然溫泉驅寒！" }
+        ]
+      },
+      {
+        dayIndex: 5,
+        date: "1/17",
+        weekday: "週六",
+        region: "south",
+        cityTag: "函館",
+        title: "五稜郭雪景＋金森倉庫＋函館山百萬夜景",
+        summary: "函館精華一日！一早逛朝市釣活烏賊，午後五稜郭登塔，15:30 準時上山搶日落與百萬夜景。",
+        hotel: "OMO5 函館",
+        tips: "今日搭乘市電頻繁，建議購買「函館市電 1 日乘車券（600 日圓）」。",
+        steps: [
+          { time: "08:00", title: "函館朝市（釣活烏賊＆海鮮丼）", transport: "從 OMO5 函館步行約 3–5 分鐘", desc: "在駅二市場體驗現釣活烏賊切片，再到蓋飯橫丁吃海鮮丼早餐。", highlight: "活烏賊數量有限，建議 08:00–09:00 前往" },
+          { time: "10:30", title: "五稜郭公園＆五稜郭塔", transport: "函館市電「五稜郭公園前」步行約 10 分", desc: "登塔俯瞰被白雪鑲邊的星形城郭絕景，中午可吃塔旁幸運小丑漢堡。", highlight: "塔旁六花亭五稜郭店窗景也很美" },
+          { time: "14:30", title: "金森紅磚倉庫", transport: "函館市電「十字街站」步行約 5 分", desc: "逛港邊紅磚倉庫雜貨與伴手禮，享用半熟起司蛋糕。期間還有 2027/1/1–2/28 期間限定「金森海上神社」運河點燈（日落至 22:00）。", highlight: "15:15 準備步行前往函館山纜車站" },
+          { time: "15:30", title: "搭纜車上函館山（日落＋百萬夜景）", transport: "從金森倉庫步行約 10 分至纜車山麓站", desc: "1 月約 16:33 日落，提前卡位一次拍到夕陽藍調時刻與百萬夜景！", highlight: "山頂風極大，務必穿戴最保暖裝備" }
+        ]
+      },
+      {
+        dayIndex: 6,
+        date: "1/18",
+        weekday: "週日",
+        region: "south",
+        cityTag: "函館",
+        title: "OMO5 豪華早餐＋元町坡道教堂群漫步",
+        summary: "悠閒享用星野海鮮勝手丼早餐，午後走訪充滿異國風情的八幡坂與元町教堂群。",
+        hotel: "OMO5 函館",
+        tips: "OMO5 早餐供應時間 07:00–10:00，建議 08:30 左右慢慢享用。",
+        steps: [
+          { time: "08:30", title: "享用 OMO5 函館自助早餐", transport: "飯店餐廳（07:00–10:00）", desc: "大啖招牌海鮮勝手丼（鮭魚卵、甜蝦等）與現做熱食。", highlight: "早餐非常豐盛，中午可直接接咖啡廳下午茶" },
+          { time: "11:30", title: "八幡坂與元町教堂群", transport: "函館市電「末廣町站」步行上坡", desc: "一路走訪八幡坂、聖約翰教會、函館正教會與舊函館區公會堂。", highlight: "坡道冬季易滑，請小步慢行" },
+          { time: "14:30", title: "元町咖啡廳歇腳", transport: "元町區域步行", desc: "在歐風或古民家咖啡廳喝熱飲吃甜點，等待天色漸暗點燈。", highlight: "16:30 天黑後建築點燈氣氛極佳" },
+          { time: "17:00", title: "小丑漢堡（海灣區本店）＆夜間港景", transport: "步行至海灣區本店 → 搭市電或飯店巴士返回", desc: "晚餐吃招牌中華雞腿堡，飯後欣賞金森倉庫夜間港景。", highlight: "本店尖峰易排隊，17:00 提早前往最順" }
+        ]
+      },
+      {
+        dayIndex: 7,
+        date: "1/19",
+        weekday: "週一",
+        region: "south",
+        cityTag: "函館自由時間",
+        title: "函館自由時間（無固定行程）＋返程東京羽田",
+        summary: "白天為自由時間，無固定行程，可依體力隨性安排；15:30–16:00 再前往函館機場。",
+        hotel: "返程東京羽田",
+        tips: "白天完全沒有固定行程，只需抓準 15:30–16:00 從函館站搭機場巴士（約 20 分鐘）即可。",
+        steps: [
+          { time: "白天全時段", title: "【自由時間】無固定行程", transport: "步行或視心情搭乘函館市電", desc: "白天為自由時間，無固定行程。自由推薦參考選項：睡到自然醒補逛函館朝市、前往函館海鮮市場本店採買伴手禮、或在市區吃一頓迴轉壽司午餐。", highlight: "完全依當天心情與體力彈性安排" },
+          { time: "15:30–16:00", title: "前往函館機場", transport: "函館站搭機場巴士（車程約 20 分鐘）", desc: "回飯店領取行李，從函館站前搭機場接駁巴士前往函館機場辦理托運。", highlight: "可刷 Suica/ICOCA 搭乘機場巴士" },
+          { time: "19:05–20:35", title: "返回東京羽田", transport: "ANA NH558（函館 HKD 19:05 → 羽田 HND 20:35）", desc: "結束八天七夜的北海道冬日雪景之旅！", highlight: "起飛前建議留充裕時間逛機場免稅店" }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 地圖景點座標資料
+    // ==========================================
+    const spotsData = [
+      // 札幌・小樽・美瑛（north）
+      { id: "cts", name: "新千歲機場 (CTS)", region: "north", days: ["0"], order: 1, type: "hub", lat: 42.7752, lng: 141.6923, note: "1/12 15:00 抵達，搭 JR 快速 Airport 號約 37 分至札幌站。" },
+      { id: "sp-hotel", name: "札幌三井花園飯店", region: "north", days: ["0", "1", "2", "3"], order: 2, type: "hub", lat: 43.0663, lng: 141.3458, note: "1/12–1/16 入住（4 晚），近 JR 札幌站。" },
+      { id: "tv-tower", name: "札幌電視塔・大通公園", region: "north", days: ["0"], order: 3, type: "north", lat: 43.0611, lng: 141.3564, note: "1/12 17:30 欣賞冬季燈飾與夜景。" },
+      { id: "tanuki", name: "狸小路商店街（薄野站）", region: "north", days: ["0"], order: 4, type: "north", lat: 43.0574, lng: 141.3522, note: "1/12 走地下街前往吃晚餐與逛街。" },
+      { id: "suwa", name: "札幌諏訪神社", region: "north", days: ["1"], order: 1, type: "north", lat: 43.0764, lng: 141.3489, note: "1/13 09:00 早點去搶雪精靈御守。" },
+      { id: "jingu", name: "北海道神宮", region: "north", days: ["1"], order: 2, type: "north", lat: 43.0541, lng: 141.3077, note: "1/13 11:00 參拜並吃六花亭判官餅。" },
+      { id: "shiroi", name: "白色戀人公園", region: "north", days: ["1"], order: 3, type: "north", lat: 43.0884, lng: 141.2711, note: "1/13 14:30 抵達，留到 16:00 點燈與 17:00 敲鐘。" },
+      { id: "nakajima", name: "中島公園（機動備案）", region: "north", days: ["1"], order: 4, type: "north", lat: 43.0461, lng: 141.3547, note: "1/13 18:30 視體力決定是否前往。" },
+      { id: "zenibako", name: "錢函海岸", region: "north", days: ["2"], order: 1, type: "north", lat: 43.1445, lng: 141.1619, note: "1/14 10:00 快閃 30–40 分鐘拍雪海。" },
+      { id: "musicbox", name: "小樽蒸汽鐘＆音樂盒堂本館", region: "north", days: ["2"], order: 2, type: "north", lat: 43.1904, lng: 141.0076, note: "1/14 南小樽站下車步行約 5–7 分鐘。" },
+      { id: "sakaimachi", name: "堺町通商店街", region: "north", days: ["2"], order: 3, type: "north", lat: 43.1937, lng: 141.0036, note: "1/14 午餐與甜點（北菓樓、六花亭、LeTAO）。" },
+      { id: "canal", name: "小樽運河", region: "north", days: ["2"], order: 4, type: "north", lat: 43.1981, lng: 141.0017, note: "1/14 16:00 商店街尾端左轉看點燈。" },
+      { id: "biei", name: "美瑛雪原＆白鬚瀑布", region: "north", days: ["3"], order: 1, type: "north", lat: 43.4744, lng: 142.6392, note: "1/15 建議參加札幌出發一日遊巴士團。" },
+      { id: "ningle", name: "富良野森林精靈露台", region: "north", days: ["3"], order: 2, type: "north", lat: 43.3189, lng: 142.3602, note: "1/15 傍晚欣賞雪林小木屋點燈。" },
+
+      // 函館（south）
+      { id: "hkd-sta", name: "JR 函館站", region: "south", days: ["hakodate_main", "7"], order: 1, type: "hub", lat: 41.7737, lng: 140.7264, note: "1/16 抵達終點；1/19 15:30–16:00 在此搭機場巴士。" },
+      { id: "omo5", name: "OMO5 函館", region: "south", days: ["4", "hakodate_main", "7"], order: 2, type: "hub", lat: 41.7720, lng: 140.7318, note: "1/16–1/19 入住（3 晚），1/18 享豪華早餐。" },
+      { id: "asaichi", name: "函館朝市（駅二市場・蓋飯橫丁）", region: "south", days: ["4", "hakodate_main", "7"], order: 3, type: "south", lat: 41.7730, lng: 140.7254, note: "1/16 午餐備案；1/17 08:00 釣活烏賊吃海鮮丼；1/19 自由補逛。" },
+      { id: "omori", name: "大森海岸", region: "south", days: ["4"], order: 4, type: "south", lat: 41.7662, lng: 140.7358, note: "1/16 傍晚散步，從 OMO5 步行約 8–10 分鐘。" },
+      { id: "yunokawa-fireworks", name: "湯之川溫泉 冬季煙火（松倉川河口）", region: "south", days: ["4"], order: 5, type: "fireworks", lat: 41.7764, lng: 140.7850, note: "1/16 18:00 施放（約 10 分鐘，免費）。搭函館市電至「湯之川溫泉」站前往。" },
+      { id: "goryokaku", name: "五稜郭公園＆五稜郭塔", region: "south", days: ["hakodate_main"], order: 6, type: "south", lat: 41.7946, lng: 140.7540, note: "1/17 10:30 登塔俯瞰星形雪景。" },
+      { id: "kanemori", name: "金森紅磚倉庫（金森海上神社點燈）", region: "south", days: ["hakodate_main"], order: 7, type: "south", lat: 41.7663, lng: 140.7176, note: "1/17 14:30 逛街；2027/1/1–2/28 運河設置「金森海上神社」點燈（日落至 22:00）。" },
+      { id: "ropeway", name: "函館山纜車＆百萬夜景", region: "south", days: ["hakodate_main"], order: 8, type: "south", lat: 41.7604, lng: 140.7145, note: "1/17 15:30 搭纜車上山卡位拍日落與夜景。" },
+      { id: "motomachi", name: "八幡坂＆元町教堂群", region: "south", days: ["hakodate_main"], order: 9, type: "south", lat: 41.7641, lng: 140.7113, note: "1/18 11:30 散步於聖約翰教會、函館正教會與公會堂。" },
+      { id: "lucky", name: "幸運小丑漢堡（海灣區本店）", region: "south", days: ["hakodate_main"], order: 10, type: "south", lat: 41.7656, lng: 140.7161, note: "1/18 晚餐推薦中華雞腿堡。" },
+      { id: "seafood-mkt", name: "函館海鮮市場本店（自由參考）", region: "south", days: ["7"], order: 3, type: "south", lat: 41.7676, lng: 140.7209, note: "1/19 自由時間採買伴手禮參考選項。" },
+      { id: "hkd-airport", name: "函館機場 (HKD)", region: "south", days: ["7"], order: 4, type: "hub", lat: 41.7700, lng: 140.8219, note: "1/19 19:05 搭 NH558 返回東京羽田。" }
+    ];
+
+    // ==========================================
+    // 3. 10 項雪地防寒裝備檢查清單
+    // ==========================================
+    const checklistData = [
+      "防滑防水雪靴（鞋底溝槽深或搭配冰爪）",
+      "防風防水保暖羽絨外套（內層搭配洋蔥式穿搭）",
+      "發熱衣與刷毛保暖中層（室內暖氣強方便穿脫）",
+      "毛帽（遮耳設計，防函館山與海岸強風）",
+      "防風防水觸控手套（方便拍照操作手機）",
+      "厚實圍巾或脖圍",
+      "羊毛保暖厚襪（建議多帶幾雙替換）",
+      "貼式與握式暖暖包（美瑛富良野低溫必備）",
+      "行動電源（低溫下手機耗電極快）",
+      "保濕乳液、護唇膏與護手霜（室內外極乾燥）"
+    ];
+
+    let selectedDayIndex = 0;
+    let currentRegion = "north";
+    let currentMapFilter = "all";
+    let map, markersLayer, routeLayer;
+
+    // 初始化
+    window.addEventListener("DOMContentLoaded", () => {
+      renderDayTabs();
+      renderDayContent(0);
+      initMap();
+      renderChecklist();
+    });
+
+    // ==========================================
+    // 渲染 8 日頁籤與內容
+    // ==========================================
+    function renderDayTabs() {
+      const container = document.getElementById("day-tabs");
+      container.innerHTML = itineraryData.map((day, idx) => {
+        const isActive = idx === selectedDayIndex;
+        return `
+          <button onclick="selectDay(${idx})"
+            class="shrink-0 px-4 py-2.5 rounded-2xl text-left border transition-all ${
+              isActive
+                ? "bg-navy-900 text-white border-navy-900 shadow-sm"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-ice-50"
+            }">
+            <div class="flex items-center gap-1.5 text-xs ${isActive ? "text-ice-200" : "text-slate-400"}">
+              <span class="font-bold">${day.date}</span>
+              <span>${day.weekday}</span>
+            </div>
+            <div class="text-xs font-semibold mt-0.5">${day.cityTag}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectDay(idx) {
+      selectedDayIndex = idx;
+      renderDayTabs();
+      renderDayContent(idx);
+    }
+
+    function renderDayContent(idx) {
+      const day = itineraryData[idx];
+      const container = document.getElementById("day-content");
+      container.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ice-100 text-ice-800 text-xs font-bold mb-2">
+              <span>${day.date}（${day.weekday}）</span>
+              <span>・</span>
+              <span>${day.cityTag}</span>
+            </div>
+            <h3 class="text-lg sm:text-2xl font-bold text-navy-900">${day.title}</h3>
+            <p class="text-sm text-slate-600 mt-1">${day.summary}</p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 text-xs text-slate-600 shrink-0 md:max-w-xs">
+            <div class="font-bold text-navy-900 mb-1"><i class="fa-solid fa-hotel text-amber-500 mr-1.5"></i>當晚住宿</div>
+            <div>${day.hotel}</div>
+          </div>
+        </div>
+
+        <div class="mb-6 bg-amber-50/70 border border-amber-200/70 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 shrink-0"></i>
+          <span><strong>重點提醒：</strong>${day.tips}</span>
+        </div>
+
+        <div class="space-y-5 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-ice-100">
+          ${day.steps.map(step => `
+            <div class="relative pl-10">
+              <div class="w-7 h-7 rounded-full bg-white border-2 border-ice-500 text-ice-600 flex items-center justify-center absolute left-0 top-0.5 shadow-sm">
+                <i class="fa-solid fa-location-dot text-[11px]"></i>
+              </div>
+              <div class="bg-slate-50/70 hover:bg-ice-50/50 transition-colors rounded-2xl p-4 border border-slate-200/60">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-md bg-navy-900 text-white text-xs font-bold">${step.time}</span>
+                  ${step.badge ? `<span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-bold shadow-sm">${step.badge}</span>` : ""}
+                  <h4 class="font-bold text-navy-900 text-sm sm:text-base">${step.title}</h4>
+                </div>
+                <div class="text-xs font-medium text-ice-700 mb-1.5 flex items-center gap-1.5">
+                  <i class="fa-solid fa-train-subway"></i>
+                  <span>${step.transport}</span>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed">${step.desc}</p>
+                <div class="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
+                  <i class="fa-regular fa-lightbulb text-amber-500"></i>
+                  <span>${step.highlight}</span>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function syncMapWithSelectedDay() {
+      const day = itineraryData[selectedDayIndex];
+      document.getElementById("map-section").scrollIntoView({ behavior: "smooth" });
+      if (day.region !== currentRegion) {
+        switchMapRegion(day.region);
+      }
+      if (day.dayIndex === 4) {
+        filterMapByDay("4");
+      } else if (day.dayIndex === 5 || day.dayIndex === 6) {
+        filterMapByDay("hakodate_main");
+      } else {
+        filterMapByDay(String(day.dayIndex));
+      }
+    }
+
+    // ==========================================
+    // Leaflet.js + OpenStreetMap 初始化與互動
+    // ==========================================
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: false }).setView([43.0642, 141.3469], 11);
+
+      // 使用完全免費、免 API Key 的標準 OpenStreetMap 圖磚
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+      renderMapMarkers();
+    }
+
+    function switchMapRegion(region) {
+      currentRegion = region;
+      const btnNorth = document.getElementById("btn-region-north");
+      const btnSouth = document.getElementById("btn-region-south");
+
+      if (region === "north") {
+        btnNorth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-navy-900 text-white";
+        btnSouth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200";
+      } else {
+        btnSouth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-navy-900 text-white";
+        btnNorth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200";
+      }
+
+      currentMapFilter = "all";
+      updateFilterButtonUI();
+      renderMapMarkers();
+    }
+
+    function filterMapByDay(dayKey) {
+      currentMapFilter = dayKey;
+      // 自動切換至對應視角
+      if (["0", "1", "2", "3"].includes(dayKey) && currentRegion !== "north") {
+        currentRegion = "north";
+        switchRegionButtonStyles("north");
+      } else if (["4", "hakodate_main", "7"].includes(dayKey) && currentRegion !== "south") {
+        currentRegion = "south";
+        switchRegionButtonStyles("south");
+      }
+      updateFilterButtonUI();
+      renderMapMarkers();
+    }
+
+    function switchRegionButtonStyles(region) {
+      const btnNorth = document.getElementById("btn-region-north");
+      const btnSouth = document.getElementById("btn-region-south");
+      if (region === "north") {
+        btnNorth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-navy-900 text-white";
+        btnSouth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200";
+      } else {
+        btnSouth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm bg-navy-900 text-white";
+        btnNorth.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200";
+      }
+    }
+
+    function updateFilterButtonUI() {
+      document.querySelectorAll(".map-day-btn").forEach(btn => {
+        if (btn.getAttribute("data-map-day") === currentMapFilter) {
+          btn.className = "map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ice-600 text-white transition-colors";
+        } else {
+          btn.className = "map-day-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-ice-50 border border-slate-200 transition-colors";
+        }
+      });
+    }
+
+    function renderMapMarkers() {
+      markersLayer.clearLayers();
+      routeLayer.clearLayers();
+
+      let filtered = spotsData.filter(s => s.region === currentRegion);
+      if (currentMapFilter !== "all") {
+        filtered = filtered.filter(s => s.days.includes(currentMapFilter));
+      }
+
+      // 依順序排序以繪製路線虛線
+      filtered.sort((a, b) => a.order - b.order);
+
+      const latlngs = [];
+      const listEl = document.getElementById("map-spot-list");
+      listEl.innerHTML = "";
+      document.getElementById("sidebar-count").textContent = `${filtered.length} 個地點`;
+
+      filtered.forEach((spot, index) => {
+        const bgColor = spot.type === "fireworks" ? "#e11d48" : spot.type === "hub" ? "#f59e0b" : spot.type === "south" ? "#0d9488" : "#0284c7";
+        const pinLabel = spot.type === "fireworks" ? "🎆" : (index + 1);
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="custom-pin" style="width:28px;height:28px;background:${bgColor};">${pinLabel}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const marker = L.marker([spot.lat, spot.lng], { icon })
+          .bindPopup(`
+            <div class="text-xs">
+              <div class="font-bold text-navy-900 text-sm mb-1">${index + 1}. ${spot.name}</div>
+              <div class="text-slate-600 leading-relaxed">${spot.note}</div>
+            </div>
+          `)
+          .addTo(markersLayer);
+
+        latlngs.push([spot.lat, spot.lng]);
+
+        // 右側清單項目
+        const item = document.createElement("button");
+        item.className = "w-full text-left p-3 rounded-xl bg-white border border-slate-200/80 hover:border-ice-400 hover:shadow-sm transition-all flex items-start gap-2.5";
+        item.innerHTML = `
+          <span class="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:${bgColor};">${index + 1}</span>
+          <div>
+            <div class="text-xs font-bold text-navy-900">${spot.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${spot.note}</div>
+          </div>
+        `;
+        item.onclick = () => {
+          map.flyTo([spot.lat, spot.lng], 14, { duration: 0.7 });
+          marker.openPopup();
+        };
+        listEl.appendChild(item);
+      });
+
+      // 繪製移動路線虛線
+      if (latlngs.length > 1) {
+        L.polyline(latlngs, {
+          color: currentRegion === "south" ? "#0d9488" : "#0284c7",
+          weight: 3,
+          dashArray: "7, 7",
+          opacity: 0.8
+        }).addTo(routeLayer);
+      }
+
+      if (latlngs.length > 0) {
+        const bounds = L.latLngBounds(latlngs);
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
+      }
+    }
+
+    // ==========================================
+    // 防寒裝備清單（localStorage 自動儲存）
+    // ==========================================
+    const STORAGE_KEY = "hokkaido_winter_checklist_v1";
+
+    function loadChecklistState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChecklistState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function renderChecklist() {
+      const state = loadChecklistState();
+      const container = document.getElementById("checklist-items");
+      let checkedCount = 0;
+
+      container.innerHTML = checklistData.map((item, idx) => {
+        const isChecked = !!state[idx];
+        if (isChecked) checkedCount++;
+        return `
+          <label class="flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
+            isChecked ? "bg-ice-50 border-ice-200 text-slate-400 line-through" : "bg-slate-50/70 border-slate-200/70 text-slate-700 hover:bg-ice-50/40"
+          }">
+            <input type="checkbox" class="w-4 h-4 rounded accent-ice-600 cursor-pointer" ${isChecked ? "checked" : ""} onchange="toggleChecklistItem(${idx})" />
+            <span class="text-xs sm:text-sm">${item}</span>
+          </label>
+        `;
+      }).join("");
+
+      const pct = Math.round((checkedCount / checklistData.length) * 100);
+      document.getElementById("checklist-progress").textContent = `${checkedCount} / ${checklistData.length}`;
+      document.getElementById("checklist-bar").style.width = `${pct}%`;
+    }
+
+    function toggleChecklistItem(idx) {
+      const state = loadChecklistState();
+      state[idx] = !state[idx];
+      saveChecklistState(state);
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      saveChecklistState({});
+      renderChecklist();
+    }
+  </script>
+</body>
+</html>
